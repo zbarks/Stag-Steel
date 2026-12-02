@@ -195,6 +195,10 @@
         '<div class="sec"><h4>Packing &amp; note</h4>' +
           (o.packaging === 'separate' ? '<div><strong>Separate boxes' + (o.boxes > 1 ? ' (' + o.boxes + ' boxes)' : '') + '</strong></div>' : o.packaging === 'one-box' ? '<div><strong>' + (o.boxes > 1 ? 'Packed together (' + o.boxes + ' boxes)' : 'All in one box') + '</strong></div>' : '') +
           (o.customer_note ? '<div class="muted" style="margin-top:6px;font-style:italic;white-space:pre-wrap">“' + esc(o.customer_note) + '”</div>' : '') + '</div>' : '') +
+      (o.p2g_order_id ?
+        '<div class="sec"><h4>Royal Mail label</h4><div>' + esc(o.label_service || 'Bought') + ' · ' + gbp(o.label_cost || 0) + '</div>' +
+          (o.tracking_number ? '<div class="muted">Tracking ' + esc(o.tracking_number) + '</div>' : '') +
+          '<div class="btns"><a class="btn btn--ghost btn--link" target="_blank" rel="noopener" href="/api/portal-label?ids=' + esc(o.id) + '">Print label again</a></div></div>' : '') +
       (sent ?
         '<div class="sec"><h4>Dispatch</h4><div>' + esc(SERVICES[o.shipping_service] || o.shipping_service || 'Sent') + '</div>' +
           (o.tracking_number ? '<div class="muted">Tracking ' + esc(o.tracking_number) + '</div>' : '') +
@@ -217,6 +221,52 @@
       if (o && d.order) Object.assign(o, d.order);
       toast(body.notify ? (d.emailed ? okMsg + ', customer emailed' : okMsg + ', but the email did not send') : okMsg); render(); if (state.open) openDrawer(state.open);
     }).catch(function (e) { toast(e.message); if (btn) btn.disabled = false; });
+  }
+
+  // ---------- buy labels ----------
+  var lbl = { quote: null };
+  function lblBox(h) { $('#lblBox').innerHTML = h; $('#lblModal').hidden = false; }
+  function openLabels() {
+    var cand = toSend().filter(function (o) { return !o.p2g_order_id; });
+    if (!cand.length) return toast('No orders waiting for a label');
+    lblBox('<h3>Buy labels</h3><div class="muted">Getting prices. Nothing is bought yet.</div>');
+    api('/api/portal-label-quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: cand.slice(0, 30).map(function (o) { return o.id; }) }) }).then(function (d) {
+      lbl.quote = d;
+      var rows = d.items.map(function (i) {
+        var ok = !i.error;
+        return '<label class="lbl' + (ok ? '' : ' lbl--bad') + '"><input type="checkbox" data-id="' + esc(i.id) + '" data-p="' + (i.pricePence || 0) + '"' + (ok ? '' : ' disabled') + '>' +
+          '<div class="lbl__main"><div>' + esc(i.name) + ' <span class="muted">' + esc(i.postcode) + '</span></div>' +
+          (ok ? '<div class="muted">' + esc(i.service) + ' · ' + i.boxes + (i.boxes === 1 ? ' box' : ' boxes') + ' · ' + esc(i.size) + ' · ~' + i.weightKg + 'kg</div>' : '<div class="lbl__err">' + esc(i.error) + '</div>') + '</div>' +
+          '<div class="lbl__price">' + (ok ? gbp(i.pricePence) : '') + '</div></label>';
+      }).join('');
+      lblBox('<h3>Buy labels</h3><div class="muted">Tick the orders to buy. Paid from your Parcel2Go PrePay balance. Posting from ' + esc(d.sender.address) + '. Drop off at a Post Office.</div>' + rows +
+        '<div class="lbl__tot"><span>Total</span><strong id="lblTotal">£0.00</strong></div>' +
+        '<div class="lbl__tot"><span class="muted">PrePay balance</span><span>' + gbp(d.balancePence) + '</span></div>' +
+        '<div class="btns"><button class="btn btn--solid" id="lblBuy" disabled>Buy</button> <button class="btn btn--ghost" id="lblClose">Cancel</button></div>');
+      updateLblTotal();
+    }).catch(function (e) { lblBox('<h3>Buy labels</h3><div class="lbl__err">' + esc(e.message) + '</div><div class="btns"><button class="btn btn--ghost" id="lblClose">Close</button></div>'); });
+  }
+  function lblSel() { return $$('#lblBox input[type=checkbox]:checked'); }
+  function updateLblTotal() {
+    var sel = lblSel(), tot = sel.reduce(function (s, c) { return s + Number(c.dataset.p); }, 0), b = $('#lblBuy');
+    if (!$('#lblTotal')) return;
+    $('#lblTotal').textContent = gbp(tot);
+    b.disabled = !sel.length || tot > lbl.quote.balancePence || sel.length > 10;
+    b.textContent = sel.length ? 'Buy ' + sel.length + ' label' + (sel.length > 1 ? 's' : '') + ' for ' + gbp(tot) : 'Buy';
+  }
+  function buyLabels() {
+    var sel = lblSel(), ids = sel.map(function (c) { return c.dataset.id; }), tot = sel.reduce(function (s, c) { return s + Number(c.dataset.p); }, 0);
+    if (!ids.length) return;
+    $('#lblBuy').disabled = true; $('#lblBuy').textContent = 'Buying…';
+    api('/api/portal-label-buy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: ids, expectedTotalPence: tot }) }).then(function (d) {
+      var done = d.results.filter(function (r) { return r.ok; }), bad = d.results.filter(function (r) { return !r.ok; });
+      lblBox('<h3>' + (bad.length ? 'Stopped' : 'Bought') + '</h3>' +
+        done.map(function (r) { return '<div class="lbl"><div class="lbl__main">' + esc(r.name) + (r.tracking ? '<div class="muted">Tracking ' + esc(r.tracking) + '</div>' : '') + '</div><div class="lbl__price">' + gbp(r.pricePence) + '</div></div>'; }).join('') +
+        bad.map(function (r) { return '<div class="lbl__err">' + esc(r.name) + ': ' + esc(r.error) + '</div>'; }).join('') +
+        '<div class="lbl__tot"><span>Spent</span><strong>' + gbp(d.spentPence) + '</strong></div>' +
+        '<div class="btns">' + (done.length ? '<a class="btn btn--solid btn--link" target="_blank" rel="noopener" href="/api/portal-label?ids=' + done.map(function (r) { return r.id; }).join(',') + '">Print labels</a> ' : '') + '<button class="btn btn--ghost" id="lblClose">Close</button></div>');
+      load();
+    }).catch(function (e) { lblBox('<h3>Nothing bought</h3><div class="lbl__err">' + esc(e.message) + '</div><div class="btns"><button class="btn btn--ghost" id="lblClose">Close</button></div>'); });
   }
 
   // ---------- wiring ----------
@@ -244,6 +294,10 @@
     if ((el = t.closest('#range button'))) { state.days = Number(el.dataset.d); $$('#range button').forEach(function (b) { b.classList.toggle('is-on', b === el); }); return render(); }
     if ((el = t.closest('#tabs button'))) { state.filter = el.dataset.f; $$('#tabs button').forEach(function (b) { b.classList.toggle('is-on', b === el); }); return render(); }
     if (t.closest('#refresh')) return load();
+    if (t.closest('#buyLabels')) return openLabels();
+    if (t.closest('#lblClose')) { $('#lblModal').hidden = true; return; }
+    if (t.closest('#lblBuy')) return buyLabels();
+    if (t.closest('.lbl input')) return updateLblTotal();
     if (t.closest('#menu')) return $('#side').classList.toggle('is-open');
     var o = state.orders.filter(function (x) { return x.id === state.open; })[0];
     if (!o) return;

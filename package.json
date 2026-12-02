@@ -9,6 +9,7 @@
   "dependencies": {
     "stripe": "^17.0.0",
     "@supabase/supabase-js": "^2.45.0",
-    "@vercel/edge": "^1.3.1"
+    "@vercel/edge": "^1.3.1",
+    "pdf-lib": "^1.17.1"
   }
 }

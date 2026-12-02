@@ -34,6 +34,10 @@ module.exports = async (req, res) => {
             shipping_service: o.shipping_service || null,
             tracking_number: o.tracking_number || null,
             shipped_at: o.shipped_at || null,
+            p2g_order_id: o.p2g_order_id || null,
+            label_service: o.label_service || null,
+            label_cost: o.label_cost || null,
+            label_bought_at: o.label_bought_at || null,
             exclude_from_revenue: !!o.exclude_from_revenue,
         }));
         return res.status(200).json({ orders });
