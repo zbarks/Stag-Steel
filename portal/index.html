@@ -62,9 +62,11 @@
           <button data-f="shipped">Sent</button>
         </div>
         <input class="search" id="search" type="search" placeholder="Search name, email or town" autocomplete="off">
-        <a class="btn btn--solid btn--link" href="/portal/print.html" target="_blank" rel="noopener">Print orders</a>
-        <button class="btn btn--solid btn--link" id="buyLabels" type="button">Buy labels</button>
-        <button class="btn btn--solid btn--link" id="printLabels" type="button">Print all labels</button>
+        <div class="actions">
+          <a class="btn btn--ghost btn--link" href="/portal/print.html" target="_blank" rel="noopener">Print orders</a>
+          <button class="btn btn--ghost btn--link" id="printLabels" type="button">Print all labels</button>
+          <button class="btn btn--solid btn--link" id="buyLabels" type="button">Buy labels</button>
+        </div>
       </div>
       <div class="card card--flush"><div id="orderList"></div></div>
     </section>

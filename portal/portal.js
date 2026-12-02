@@ -236,7 +236,7 @@
         var ok = !i.error;
         return '<label class="lbl' + (ok ? '' : ' lbl--bad') + '"><input type="checkbox" data-id="' + esc(i.id) + '" data-p="' + (i.pricePence || 0) + '"' + (ok ? '' : ' disabled') + '>' +
           '<div class="lbl__main"><div>' + esc(i.name) + ' <span class="muted">' + esc(i.postcode) + '</span></div>' +
-          (ok ? '<div class="muted">' + esc(i.service) + ' · ' + i.boxes + (i.boxes === 1 ? ' box' : ' boxes') + ' · ' + esc(i.size) + ' · ~' + i.weightKg + 'kg</div>' : '<div class="lbl__err">' + esc(i.error) + '</div>') + '</div>' +
+          (i.contents ? '<div class="lbl__items">' + esc(i.contents) + '</div>' : '') + (ok ? '<div class="muted">' + esc(i.service) + ' · ' + i.boxes + (i.boxes === 1 ? ' box' : ' boxes') + ' · ' + esc(i.size) + ' · ~' + i.weightKg + 'kg</div>' : '<div class="lbl__err">' + esc(i.error) + '</div>') + '</div>' +
           '<div class="lbl__price">' + (ok ? gbp(i.pricePence) : '') + '</div></label>';
       }).join('');
       lblBox('<h3>Buy labels</h3><div class="muted">Tick the orders to buy. Paid from your Parcel2Go PrePay balance. Posting from ' + esc(d.sender.address) + '. Drop off at a Post Office.</div>' + rows +

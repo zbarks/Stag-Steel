@@ -21,23 +21,20 @@ module.exports = async (req, res) => {
         const rows = await sb(`${ORDERS_TABLE}?id=in.(${ids.map(encodeURIComponent).join(',')})&select=*`);
         const byId = {};
         (rows || []).forEach((r) => { byId[r.id] = r; });
-        const items = [];
-        for (const id of ids) {
+        const items = await Promise.all(ids.map(async (id) => {
             const o = byId[id];
-            if (!o) { items.push({ id, error: 'Order not found.' }); continue; }
-            const base = { id, name: o.customer_name || o.shipping_name || o.customer_email || 'Customer', postcode: ((o.shipping_address || {}).postal_code) || '' };
-            if (o.p2g_order_id) { items.push(Object.assign(base, { error: 'A label has already been bought for this order.' })); continue; }
+            if (!o) return { id, error: 'Order not found.' };
+            const contents = (Array.isArray(o.items) ? o.items : []).map((i) => (i.quantity || 1) + ' x ' + i.name).join(', ');
+            const base = { id, contents, name: o.customer_name || o.shipping_name || o.customer_email || 'Customer', postcode: ((o.shipping_address || {}).postal_code) || '' };
+            if (o.p2g_order_id) return Object.assign(base, { error: 'A label has already been bought for this order.' });
             try {
                 const q = await P.quoteFor(o);
                 const check = await P.p2g('/orders/verify', { method: 'POST', body: await P.buildOrder(o, q) });
                 const errs = (check && check.Errors) || [];
                 if (errs.length) throw new Error('Parcel2Go would reject this: ' + errs.map((e) => e.Error || e.Description || e.Name || JSON.stringify(e)).join('; '));
-                items.push(Object.assign(base, {
-                    boxes: q.boxes, size: P.SIZES[q.size].label, weightKg: q.parcel.Weight,
-                    service: q.serviceName, pricePence: q.pricePence,
-                }));
-            } catch (e) { items.push(Object.assign(base, { error: e.message })); }
-        }
+                return Object.assign(base, { boxes: q.boxes, size: P.SIZES[q.size].label, weightKg: q.parcel.Weight, service: q.serviceName, pricePence: q.pricePence });
+            } catch (e) { return Object.assign(base, { error: e.message }); }
+        }));
         const totalPence = items.reduce((s, i) => s + (i.pricePence || 0), 0);
         const bal = await P.balance();
         return res.status(200).json({ items, totalPence, balancePence: bal, sender: { name: P.SENDER.Organisation, address: P.SENDER.Property + ', ' + P.SENDER.Town + ' ' + P.SENDER.Postcode } });
