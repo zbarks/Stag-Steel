@@ -295,6 +295,11 @@
     if ((el = t.closest('#tabs button'))) { state.filter = el.dataset.f; $$('#tabs button').forEach(function (b) { b.classList.toggle('is-on', b === el); }); return render(); }
     if (t.closest('#refresh')) return load();
     if (t.closest('#buyLabels')) return openLabels();
+    if (t.closest('#printLabels')) {
+      var ids = toSend().filter(function (o) { return o.p2g_order_id; }).map(function (o) { return o.id; });
+      if (!ids.length) return toast('No bought labels waiting to be sent');
+      return void window.open('/api/portal-label?ids=' + ids.join(','), '_blank');
+    }
     if (t.closest('#lblClose')) { $('#lblModal').hidden = true; return; }
     if (t.closest('#lblBuy')) return buyLabels();
     if (t.closest('.lbl input')) return updateLblTotal();

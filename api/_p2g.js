@@ -105,12 +105,21 @@ function deliveryAddress(o) {
     const country = String(a.country || 'GB').toUpperCase();
     if (country !== 'GB' && country !== 'GBR') throw new Error('Not a UK address (' + country + '). Buy this label on Parcel2Go directly.');
     if (!a.line1 || !a.postal_code) throw new Error('Address is incomplete.');
+    // Parcel2Go wants a house/building and a street. Many UK addresses (islands,
+    // farms, villages) have no street, so split what we have sensibly.
+    let prop = String(a.line1).trim(), street = String(a.line2 || '').trim();
+    if (!street) {
+        let m;
+        if (prop.indexOf(',') > -1) { const i = prop.indexOf(','); street = prop.slice(i + 1).trim(); prop = prop.slice(0, i).trim(); }
+        else if ((m = prop.match(/^(\d+[a-z]?(?:\s*-\s*\d+)?)\s+(.+)$/i))) { prop = m[1]; street = m[2]; }
+        else street = prop;
+    }
     return {
         ContactName: String(o.shipping_name || o.customer_name || '').slice(0, 60) || 'Customer',
         Email: o.customer_email || SENDER.Email,
         Phone: o.customer_phone || SENDER.Phone,
-        Property: String(a.line1).slice(0, 60),
-        Street: String(a.line2 || '').slice(0, 60),
+        Property: prop.slice(0, 60),
+        Street: street.slice(0, 60),
         Town: a.city || '',
         County: a.state || '',
         Postcode: String(a.postal_code).toUpperCase().trim(),
