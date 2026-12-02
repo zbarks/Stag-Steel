@@ -29,10 +29,12 @@ const SIZES = {
 };
 
 function sizeFor(boxes) { return boxes > 1 ? 'medium' : 'small'; }
+// One box is about 25 x 13 x 8 cm (9.8 x 5 x 3 in). Two boxes sit side by side,
+// extra pairs stack on top.
 function parcelFor(boxes) {
-    const s = SIZES[sizeFor(boxes)];
     const weight = Math.min(20, Math.max(0.5, Math.round(boxes * BOX_KG * 100) / 100));
-    return { Weight: weight, Length: s.length, Width: s.width, Height: s.height };
+    const wide = boxes > 1 ? 2 : 1;
+    return { Weight: weight, Length: 25, Width: 13 * wide, Height: 8 * Math.ceil(boxes / wide) };
 }
 
 function configured() {
