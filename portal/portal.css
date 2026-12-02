@@ -34,6 +34,7 @@ h1,h2,h3,p{margin:0}
 .btn--ghost:hover{border-color:var(--kraft)}
 .btn--solid{background:var(--kraft);color:var(--ink)}
 .btn--solid:hover{background:var(--kraft-soft)}
+.btn--link{display:inline-block;text-decoration:none;margin-bottom:18px;white-space:nowrap}
 .btn--danger{border:1px solid rgba(217,119,107,.5);color:var(--bad)}
 .btn[disabled]{opacity:.5;cursor:default}
 

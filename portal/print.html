@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Stag &amp; Steel Packing Labels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* 4 x 6 inch thermal label, one order per label. In the print dialog pick the
+   label printer, paper size 4x6, and set margins to None / Default. */
+@page{size:4in 6in;margin:0}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#ece7df;color:#000;font:500 13px/1.3 'Inter',system-ui,sans-serif}
+.bar{position:sticky;top:0;z-index:5;background:#1b1714;color:#f3eee6;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px clamp(14px,3vw,32px);flex-wrap:wrap}
+.bar__l{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar a,.bar button{font:inherit;font-size:13px;font-weight:500;border-radius:8px;padding:.55rem 1rem;border:1px solid rgba(243,238,230,.25);background:none;color:inherit;cursor:pointer;text-decoration:none}
+.bar a:hover,.bar button:hover{border-color:#b8936a}
+.bar .go{background:#b8936a;color:#120f0d;border-color:#b8936a}
+.seg{display:inline-flex;gap:4px;background:#2e2823;padding:4px;border-radius:10px}
+.seg button{border:0;padding:.4rem .85rem}
+.seg button.is-on{background:#120f0d}
+.status{font-size:12px;color:#8d847b}
+
+.labels{display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px 0 60px}
+.label{width:4in;height:6in;background:#fff;padding:.16in .18in;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.18);break-after:page;page-break-after:always}
+.label:last-child{break-after:auto;page-break-after:auto}
+
+.lh{display:flex;align-items:center;gap:10px;border-bottom:2.5px solid #000;padding-bottom:7px}
+.lh img{height:40px;width:auto;display:block}
+.lh b{flex:1;font:600 17px/1 'Cormorant Garamond',serif;letter-spacing:.16em;text-transform:uppercase}
+.lh span{font-size:10.5px;font-weight:700;text-align:right;line-height:1.25}
+
+.who{margin-top:9px;font-size:22px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+.place{font-size:13px;font-weight:600;margin-top:2px}
+.boxes{display:flex;align-items:center;gap:10px;margin-top:9px}
+.boxes__n{background:#000;color:#fff;border-radius:8px;padding:5px 14px;text-align:center;line-height:1}
+.boxes__n b{display:block;font-size:34px;font-weight:800}
+.boxes__n span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+.boxes__t{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.25}
+
+.items{margin:10px 0 0;padding:8px 0 0;border-top:1.5px solid #000;list-style:none;flex:1;min-height:0}
+.items li{display:flex;gap:9px;align-items:baseline;padding:3px 0;font-size:17px;font-weight:700;line-height:1.15}
+.items li i{display:inline-block;width:15px;height:15px;border:2px solid #000;border-radius:3px;flex:none;transform:translateY(2px)}
+.items li b{min-width:40px;font-weight:800;font-size:20px}
+.note{margin-top:6px;border:2px dashed #000;border-radius:6px;padding:5px 8px;font-size:12px;font-weight:600;white-space:pre-wrap;max-height:1.2in;overflow:hidden}
+.note b{display:block;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase}
+.lf{margin-top:6px;display:flex;justify-content:space-between;font-size:10px;font-weight:600;border-top:1.5px solid #000;padding-top:5px}
+
+.tot{margin-top:10px;border-top:1.5px solid #000;padding-top:8px;flex:1}
+.tot h2{margin:0 0 6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.tot div{display:flex;justify-content:space-between;gap:12px;font-size:19px;font-weight:700;padding:3px 0}
+.tot div b{font-weight:800;font-size:24px}
+.sumbig{display:flex;gap:10px;margin-top:12px}
+.sumbig div{flex:1;border:2.5px solid #000;border-radius:8px;text-align:center;padding:8px 4px;line-height:1}
+.sumbig b{display:block;font-size:44px;font-weight:800}
+.sumbig span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+.empty{padding:50px 20px;text-align:center;color:#6b625a;width:4in}
+
+@media print{
+  body{background:#fff}
+  .bar{display:none}
+  .labels{display:block;padding:0}
+  .label{box-shadow:none;margin:0}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="bar__l">
+    <a href="/portal#/orders">Back to portal</a>
+    <div class="seg" id="seg">
+      <button data-f="paid" class="is-on">To send</button>
+      <button data-f="all">All orders</button>
+    </div>
+    <span class="status" id="status">Loading</span>
+  </div>
+  <button class="go" id="print">Print labels</button>
+</div>
+
+<main class="labels" id="out"></main>
+
+<script>
+(function () {
+  'use strict';
+  var SLOTS = { 'stag-opener': 2, 'dog-chew': 2, 'the-bundle': 4 };
+  var NAMES = { 'stag-opener': 'The Stag Opener', 'dog-chew': 'Antler Dog Chew', 'the-bundle': 'The Bundle' };
+  var state = { orders: [], filter: 'paid' };
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function dshort(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+
+  function lines(o) {
+    var out = (o.items || []).map(function (i) { return { name: i.name || 'Item', qty: Number(i.quantity) || 1 }; });
+    if (!out.length) Object.keys(o.skus || {}).forEach(function (k) { out.push({ name: NAMES[k] || k, qty: Number(o.skus[k]) || 0 }); });
+    return out;
+  }
+  function units(o) { return lines(o).reduce(function (s, l) { return s + l.qty; }, 0); }
+  function boxCount(o) {
+    if (o.boxes) return Number(o.boxes);
+    if (o.packaging === 'separate') return Math.max(1, units(o));
+    var slots = 0, k;
+    for (k in (o.skus || {})) slots += (SLOTS[k] || 2) * (Number(o.skus[k]) || 0);
+    return Math.max(1, Math.ceil((slots || units(o) * 2) / 12));
+  }
+  function place(o) { var a = o.shipping_address || {}; return [a.city, a.postal_code].filter(Boolean).join(', '); }
+  function list() {
+    var l = state.orders.filter(function (o) { return state.filter === 'all' || o.status !== 'shipped'; });
+    return l.sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+  }
+  function head(right) {
+    return '<div class="lh"><img src="/assets/staglogo.png" alt=""><b>Stag &amp; Steel</b><span>' + right + '</span></div>';
+  }
+
+  function render() {
+    var l = list(), totals = {}, boxes = 0, now = new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    if (!l.length) { $('#out').innerHTML = '<div class="empty">Nothing to pack. Every order has been sent.</div>'; return; }
+    l.forEach(function (o) {
+      boxes += boxCount(o);
+      lines(o).forEach(function (x) { totals[x.name] = (totals[x.name] || 0) + x.qty; });
+    });
+
+    var html = '<section class="label">' + head('PACKING<br>SUMMARY') +
+      '<div class="sumbig"><div><b>' + l.length + '</b><span>' + (l.length === 1 ? 'Order' : 'Orders') + '</span></div><div><b>' + boxes + '</b><span>' + (boxes === 1 ? 'Box' : 'Boxes') + '</span></div></div>' +
+      '<div class="tot"><h2>To pack in total</h2>' + Object.keys(totals).sort().map(function (k) { return '<div><span>' + esc(k) + '</span><b>' + totals[k] + '</b></div>'; }).join('') + '</div>' +
+      '<div class="lf"><span>' + (state.filter === 'all' ? 'All orders' : 'Still to send') + '</span><span>' + esc(now) + '</span></div></section>';
+
+    l.forEach(function (o, i) {
+      var b = boxCount(o), sep = o.packaging === 'separate' && b > 1;
+      html += '<section class="label">' + head('#' + esc(String(o.id).slice(0, 6).toUpperCase()) + '<br>' + (i + 1) + ' of ' + l.length) +
+        '<div class="who">' + esc(o.customer_name || o.shipping_name || o.customer_email || 'Customer') + '</div>' +
+        '<div class="place">' + esc(place(o)) + '</div>' +
+        '<div class="boxes"><div class="boxes__n"><b>' + b + '</b><span>' + (b === 1 ? 'Box' : 'Boxes') + '</span></div>' +
+        '<div class="boxes__t">' + (b === 1 ? 'All in one box' : sep ? 'Separate boxes<br>one item each' : 'Packed together') + '</div></div>' +
+        '<ul class="items">' + lines(o).map(function (x) { return '<li><i></i><b>' + x.qty + ' &times;</b><span>' + esc(x.name) + '</span></li>'; }).join('') + '</ul>' +
+        (o.customer_note ? '<div class="note"><b>Customer note</b>' + esc(o.customer_note) + '</div>' : '') +
+        '<div class="lf"><span>Ordered ' + esc(dshort(o.created_at)) + '</span><span>' + units(o) + (units(o) === 1 ? ' item' : ' items') + '</span></div></section>';
+    });
+    $('#out').innerHTML = html;
+  }
+
+  function load() {
+    return fetch('/api/portal-orders', { credentials: 'same-origin' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error(d.error || ('Request failed (' + r.status + ')'));
+        state.orders = d.orders || [];
+        $('#status').textContent = 'Loaded ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        render();
+      });
+    }).catch(function (e) { $('#status').textContent = 'Could not load orders'; $('#out').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+
+  $('#seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    state.filter = b.dataset.f;
+    Array.prototype.forEach.call(document.querySelectorAll('#seg button'), function (x) { x.classList.toggle('is-on', x === b); });
+    render();
+  });
+  $('#print').addEventListener('click', function () { window.print(); });
+  load();
+})();
+</script>
+</body>
+</html>
