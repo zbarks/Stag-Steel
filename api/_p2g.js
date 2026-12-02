@@ -154,12 +154,12 @@ async function buildOrder(o, q) {
         date = first && (first.Date || first.CollectionDate || (typeof first === 'string' ? first : null));
     } catch (_) { /* optional for drop-off */ }
     const item = {
-        Id: 'i1',
+        Id: require('crypto').randomUUID(),
         Service: q.slug,
         Reference: String(o.id).slice(0, 8),
         CollectionAddress: SENDER,
         Parcels: [Object.assign({
-            Id: 'p1',
+            Id: require('crypto').randomUUID(),
             EstimatedValue: q.value,
             ContentsSummary: 'Antler barware',
             DeliveryAddress: q.to,
