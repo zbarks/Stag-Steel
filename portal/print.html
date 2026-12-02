@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Stag &amp; Steel Packing Labels</title>
+<title>Stag &amp; Steel Packing List</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* 4 x 6 inch thermal label, one order per label. In the print dialog pick the
+/* 4 x 6 inch thermal label, whole packing list on one label, auto-shrunk to fit. In the print dialog pick the
    label printer, paper size 4x6, and set margins to None / Default. */
 @page{size:4in 6in;margin:0}
 *,*::before,*::after{box-sizing:border-box}
@@ -26,38 +26,25 @@ body{margin:0;background:#ece7df;color:#000;font:500 13px/1.3 'Inter',system-ui,
 .status{font-size:12px;color:#8d847b}
 
 .labels{display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px 0 60px}
-.label{width:4in;height:6in;background:#fff;padding:.16in .18in;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.18);break-after:page;page-break-after:always}
+.label{width:4in;height:6in;background:#fff;padding:.14in .16in;font-size:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.18);break-after:page;page-break-after:always}
 .label:last-child{break-after:auto;page-break-after:auto}
 
 .lh{display:flex;align-items:center;gap:10px;border-bottom:2.5px solid #000;padding-bottom:7px}
-.lh img{height:40px;width:auto;display:block}
-.lh b{flex:1;font:600 17px/1 'Cormorant Garamond',serif;letter-spacing:.16em;text-transform:uppercase}
+.lh img{height:30px;width:auto;display:block}
+.lh b{flex:1;font:600 15px/1 'Cormorant Garamond',serif;letter-spacing:.16em;text-transform:uppercase}
 .lh span{font-size:10.5px;font-weight:700;text-align:right;line-height:1.25}
 
-.who{margin-top:9px;font-size:22px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
-.place{font-size:13px;font-weight:600;margin-top:2px}
-.boxes{display:flex;align-items:center;gap:10px;margin-top:9px}
-.boxes__n{background:#000;color:#fff;border-radius:8px;padding:5px 14px;text-align:center;line-height:1}
-.boxes__n b{display:block;font-size:34px;font-weight:800}
-.boxes__n span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
-.boxes__t{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.25}
-
-.items{margin:10px 0 0;padding:8px 0 0;border-top:1.5px solid #000;list-style:none;flex:1;min-height:0}
-.items li{display:flex;gap:9px;align-items:baseline;padding:3px 0;font-size:17px;font-weight:700;line-height:1.15}
-.items li i{display:inline-block;width:15px;height:15px;border:2px solid #000;border-radius:3px;flex:none;transform:translateY(2px)}
-.items li b{min-width:40px;font-weight:800;font-size:20px}
-.note{margin-top:6px;border:2px dashed #000;border-radius:6px;padding:5px 8px;font-size:12px;font-weight:600;white-space:pre-wrap;max-height:1.2in;overflow:hidden}
-.note b{display:block;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase}
-.lf{margin-top:6px;display:flex;justify-content:space-between;font-size:10px;font-weight:600;border-top:1.5px solid #000;padding-top:5px}
-
-.tot{margin-top:10px;border-top:1.5px solid #000;padding-top:8px;flex:1}
-.tot h2{margin:0 0 6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
-.tot div{display:flex;justify-content:space-between;gap:12px;font-size:19px;font-weight:700;padding:3px 0}
-.tot div b{font-weight:800;font-size:24px}
-.sumbig{display:flex;gap:10px;margin-top:12px}
-.sumbig div{flex:1;border:2.5px solid #000;border-radius:8px;text-align:center;padding:8px 4px;line-height:1}
-.sumbig b{display:block;font-size:44px;font-weight:800}
-.sumbig span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px;font-weight:800;font-size:1.15em}
+.tots{font-size:.82em;font-weight:700;margin-top:2px;border-bottom:1.5px solid #000;padding-bottom:5px}
+.list{flex:1;min-height:0;overflow:hidden}
+.o{display:grid;grid-template-columns:1.1em 1fr auto;gap:0 .5em;align-items:start;padding:.32em 0;border-bottom:1px solid #000}
+.o i{display:block;width:.95em;height:.95em;border:2px solid #000;border-radius:2px;margin-top:.12em}
+.o__n{font-weight:800;font-size:1em;line-height:1.15}
+.o__n small{font-weight:600;font-size:.78em}
+.o__it{font-size:.9em;font-weight:600;line-height:1.2}
+.o__b{background:#000;color:#fff;border-radius:4px;padding:.08em .45em;font-weight:800;font-size:.9em;white-space:nowrap;align-self:start}
+.o__b.one{background:#fff;color:#000;border:1.5px solid #000;padding:calc(.08em - 1.5px) calc(.45em - 1.5px)}
+.o__note{grid-column:2/4;font-size:.8em;font-weight:600;border:1.5px dashed #000;border-radius:4px;padding:.1em .4em;margin-top:.2em;line-height:1.2}
 .empty{padding:50px 20px;text-align:center;color:#6b625a;width:4in}
 
 @media print{
@@ -78,7 +65,7 @@ body{margin:0;background:#ece7df;color:#000;font:500 13px/1.3 'Inter',system-ui,
     </div>
     <span class="status" id="status">Loading</span>
   </div>
-  <button class="go" id="print">Print labels</button>
+  <button class="go" id="print">Print</button>
 </div>
 
 <main class="labels" id="out"></main>
@@ -115,6 +102,12 @@ body{margin:0;background:#ece7df;color:#000;font:500 13px/1.3 'Inter',system-ui,
     return '<div class="lh"><img src="/assets/staglogo.png" alt=""><b>Stag &amp; Steel</b><span>' + right + '</span></div>';
   }
 
+  function fit() {
+    var L = document.querySelector('.label'), list = document.querySelector(".list"), px = 17;
+    if (!L || !list) return;
+    L.style.fontSize = px + 'px';
+    while (list.scrollHeight > list.clientHeight + 1 && px > 5) { px -= 0.25; L.style.fontSize = px + 'px'; }
+  }
   function render() {
     var l = list(), totals = {}, boxes = 0, now = new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     if (!l.length) { $('#out').innerHTML = '<div class="empty">Nothing to pack. Every order has been sent.</div>'; return; }
@@ -122,24 +115,19 @@ body{margin:0;background:#ece7df;color:#000;font:500 13px/1.3 'Inter',system-ui,
       boxes += boxCount(o);
       lines(o).forEach(function (x) { totals[x.name] = (totals[x.name] || 0) + x.qty; });
     });
-
-    var html = '<section class="label">' + head('PACKING<br>SUMMARY') +
-      '<div class="sumbig"><div><b>' + l.length + '</b><span>' + (l.length === 1 ? 'Order' : 'Orders') + '</span></div><div><b>' + boxes + '</b><span>' + (boxes === 1 ? 'Box' : 'Boxes') + '</span></div></div>' +
-      '<div class="tot"><h2>To pack in total</h2>' + Object.keys(totals).sort().map(function (k) { return '<div><span>' + esc(k) + '</span><b>' + totals[k] + '</b></div>'; }).join('') + '</div>' +
-      '<div class="lf"><span>' + (state.filter === 'all' ? 'All orders' : 'Still to send') + '</span><span>' + esc(now) + '</span></div></section>';
-
-    l.forEach(function (o, i) {
-      var b = boxCount(o), sep = o.packaging === 'separate' && b > 1;
-      html += '<section class="label">' + head('#' + esc(String(o.id).slice(0, 6).toUpperCase()) + '<br>' + (i + 1) + ' of ' + l.length) +
-        '<div class="who">' + esc(o.customer_name || o.shipping_name || o.customer_email || 'Customer') + '</div>' +
-        '<div class="place">' + esc(place(o)) + '</div>' +
-        '<div class="boxes"><div class="boxes__n"><b>' + b + '</b><span>' + (b === 1 ? 'Box' : 'Boxes') + '</span></div>' +
-        '<div class="boxes__t">' + (b === 1 ? 'All in one box' : sep ? 'Separate boxes<br>one item each' : 'Packed together') + '</div></div>' +
-        '<ul class="items">' + lines(o).map(function (x) { return '<li><i></i><b>' + x.qty + ' &times;</b><span>' + esc(x.name) + '</span></li>'; }).join('') + '</ul>' +
-        (o.customer_note ? '<div class="note"><b>Customer note</b>' + esc(o.customer_note) + '</div>' : '') +
-        '<div class="lf"><span>Ordered ' + esc(dshort(o.created_at)) + '</span><span>' + units(o) + (units(o) === 1 ? ' item' : ' items') + '</span></div></section>';
+    var html = '<section class="label">' + head(esc(now)) +
+      '<div class="sum"><span>' + l.length + (l.length === 1 ? ' order' : ' orders') + '</span><span>' + boxes + (boxes === 1 ? ' box' : ' boxes') + '</span></div>' +
+      '<div class="tots">' + Object.keys(totals).sort().map(function (k) { return totals[k] + ' &times; ' + esc(k); }).join(' &nbsp;|&nbsp; ') + '</div><div class="list">';
+    l.forEach(function (o) {
+      var b = boxCount(o);
+      html += '<div class="o"><i></i><div><div class="o__n">' + esc(o.customer_name || o.shipping_name || o.customer_email || 'Customer') + ' <small>' + esc(place(o)) + '</small></div>' +
+        '<div class="o__it">' + lines(o).map(function (x) { return x.qty + ' &times; ' + esc(x.name); }).join(', ') + '</div></div>' +
+        '<div class="o__b' + (b === 1 ? ' one' : '') + '">' + b + (b === 1 ? ' BOX' : ' BOXES') + (o.packaging === 'separate' && b > 1 ? ' SEP' : '') + '</div>' +
+        (o.customer_note ? '<div class="o__note">NOTE: ' + esc(o.customer_note.replace(/\s+/g, ' ')) + '</div>' : '') + '</div>';
     });
+    html += '</div></section>';
     $('#out').innerHTML = html;
+    fit();
   }
 
   function load() {
