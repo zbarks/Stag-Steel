@@ -181,7 +181,8 @@
     state.open = id;
     var sent = o.status === 'shipped';
     var items = o.items.map(function (i) { return '<div class="line"><span>' + esc(i.quantity) + ' × ' + esc(i.name) + '</span><span>' + gbp(i.amount_total) + '</span></div>'; }).join('');
-    var opts = Object.keys(SERVICES).map(function (k) { return '<option value="' + k + '">' + esc(SERVICES[k]) + '</option>'; }).join('');
+    var preSvc = o.p2g_order_id ? 'rm-tracked-48' : '';
+    var opts = Object.keys(SERVICES).map(function (k) { return '<option value="' + k + '"' + (k === preSvc ? ' selected' : '') + '>' + esc(SERVICES[k]) + '</option>'; }).join('');
     $('#drawerPanel').innerHTML =
       '<div class="dh"><div><h3>' + esc(o.customer_name || 'Order') + '</h3><div class="muted">' + esc(timeStr(o.created_at)) + '</div></div><button class="x" data-close aria-label="Close">✕</button></div>' +
       '<span class="tag ' + (sent ? 'tag--shipped' : 'tag--paid') + '">' + (sent ? 'Sent' : 'To send') + '</span>' +
@@ -205,7 +206,7 @@
           '<div class="muted">' + esc(o.shipped_at ? timeStr(o.shipped_at) : '') + '</div>' +
           '<div class="btns"><button class="btn btn--ghost" id="unship">Mark as not sent</button></div></div>' :
         '<div class="sec"><h4>Mark as sent</h4><label class="f" for="svc">Service</label><select class="in" id="svc">' + opts + '</select>' +
-          '<label class="f" for="trk">Tracking number (optional)</label><input class="in" id="trk" autocomplete="off" maxlength="60">' +
+          '<label class="f" for="trk">Tracking number (optional)</label><input class="in" id="trk" autocomplete="off" maxlength="60" value="' + esc(o.tracking_number || '') + '">' +
           '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;"><input type="checkbox" id="emailCust" checked> Email the customer that it is on its way</label>' +
           '<div class="btns"><button class="btn btn--solid" id="ship">Mark as sent</button></div></div>') +
       '<div class="sec"><h4>Revenue</h4><div class="muted" style="margin-bottom:8px">Leave out test or free orders so they do not count in the figures.</div>' +
