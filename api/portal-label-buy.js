@@ -47,15 +47,19 @@ module.exports = async (req, res) => {
         // 2. Buy one at a time. Stop on the first failure.
         for (const p of plan) {
             const name = p.o.customer_name || p.o.shipping_name || p.o.id;
-            let step = 'creating the order';
+            let step = 'creating the order', created = null;
             try {
-                const created = await P.p2g('/orders', { method: 'POST', body: p.order });
+                created = await P.p2g('/orders', { method: 'POST', body: p.order });
                 const orderId = created.OrderId;
                 const hash = created.Hash;
                 if (!orderId || !hash) throw new Error('Parcel2Go did not return an order id.');
                 if (Math.round(Number(created.TotalPrice) * 100) !== p.q.pricePence) throw new Error('Price changed at checkout. Nothing was charged for this one.');
                 step = 'paying with PrePay';
-                await P.p2g('/orders/' + encodeURIComponent(orderId) + '/paywithprepay?hash=' + encodeURIComponent(hash), { method: 'POST' });
+                // Use the exact pay link Parcel2Go gave us for this order (hash included).
+                let payPath = '/orders/' + encodeURIComponent(orderId) + '/paywithprepay?hash=' + encodeURIComponent(hash);
+                const link = created.Links && (created.Links.PayWithPrePay || created.Links.paywithprepay);
+                if (typeof link === 'string' && link.indexOf('/api/') > -1) payPath = link.slice(link.indexOf('/api/') + 4);
+                await P.p2g(payPath, { method: 'POST' });
                 // Paid. Save immediately so it can never be bought twice.
                 await sb(`${ORDERS_TABLE}?id=eq.${encodeURIComponent(p.o.id)}`, {
                     method: 'PATCH',
@@ -70,7 +74,7 @@ module.exports = async (req, res) => {
                 } catch (_) { /* tracking can be fetched later */ }
                 results.push({ id: p.o.id, name, ok: true, pricePence: p.q.pricePence, tracking });
             } catch (e) {
-                console.error('[portal-label-buy]', step, e.status, e.message, JSON.stringify(e.data || '').slice(0, 500));
+                console.error('[portal-label-buy]', step, e.status, 'links=' + JSON.stringify(Object.keys((typeof created !== 'undefined' && created && created.Links) || {})), e.message, JSON.stringify(e.data || '').slice(0, 500));
                 results.push({ id: p.o.id, name, ok: false, error: 'Failed while ' + step + ': ' + e.message + (e.status ? ' (' + e.status + ')' : '') });
                 break;
             }
