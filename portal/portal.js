@@ -212,6 +212,12 @@
       '<div class="sec"><h4>Revenue</h4><div class="muted" style="margin-bottom:8px">Leave out test or free orders so they do not count in the figures.</div>' +
         '<button class="btn btn--ghost" id="excl">' + (o.exclude_from_revenue ? 'Count in revenue' : 'Leave out of revenue') + '</button></div>';
     $('#drawer').classList.add('is-open'); $('#drawer').setAttribute('aria-hidden', 'false');
+    if (o.p2g_order_id && !o.tracking_number && !o._trkTried) {
+      o._trkTried = true;
+      api('/api/portal-label-tracking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: [o.id] }) }).then(function (d) {
+        if (d.tracking && d.tracking[o.id]) { o.tracking_number = d.tracking[o.id]; if (state.open === o.id) openDrawer(o.id); }
+      }).catch(function () {});
+    }
   }
   function closeDrawer() { state.open = null; $('#drawer').classList.remove('is-open'); $('#drawer').setAttribute('aria-hidden', 'true'); }
 
