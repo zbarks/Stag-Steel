@@ -50,7 +50,7 @@ async function token() {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
             grant_type: 'client_credentials',
-            scope: 'public-api',
+            scope: process.env.P2G_SCOPE || 'public-api payment',
             client_id: process.env.P2G_CLIENT_ID,
             client_secret: process.env.P2G_CLIENT_SECRET,
         }),
