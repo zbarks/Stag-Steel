@@ -276,6 +276,41 @@
     }).catch(function (e) { lblBox('<h3>Nothing bought</h3><div class="lbl__err">' + esc(e.message) + '</div><div class="btns"><button class="btn btn--ghost" id="lblClose">Close</button></div>'); });
   }
 
+  // ---------- custom label ----------
+  var cl = { f: null, price: 0 };
+  function customForm(f) {
+    f = f || {};
+    function inp(id, label, v, cls) { return '<div class="' + (cls || '') + '"><label for="' + id + '">' + label + '</label><input class="in" id="' + id + '" value="' + esc(v || '') + '" autocomplete="off"></div>'; }
+    lblBox('<h3>Custom label</h3><div class="muted">For anything that is not a shop order. The address is checked before you can buy. Royal Mail Tracked 48, posted from your Drummond Place address.</div>' +
+      '<div class="cf">' + inp('cl_name', 'Name', f.name, 'full') + inp('cl_l1', 'Address line 1', f.line1, 'full') + inp('cl_l2', 'Address line 2 (optional)', f.line2, 'full') +
+      inp('cl_city', 'Town / city', f.city) + inp('cl_pc', 'Postcode', f.postcode) +
+      '<div><label for="cl_boxes">Boxes</label><select class="in" id="cl_boxes">' + [1, 2, 3, 4].map(function (n) { return '<option' + (String(f.boxes) === String(n) ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="btns"><button class="btn btn--solid" id="clCheck">Check address and price</button> <button class="btn btn--ghost" id="lblClose">Cancel</button></div>');
+  }
+  function customRead() { return { name: $('#cl_name').value, line1: $('#cl_l1').value, line2: $('#cl_l2').value, city: $('#cl_city').value, postcode: $('#cl_pc').value, boxes: $('#cl_boxes').value }; }
+  function customCall(action) {
+    var f = action === 'buy' ? cl.f : customRead();
+    cl.f = f;
+    var btn = action === 'buy' ? $('#clBuy') : $('#clCheck');
+    btn.disabled = true; btn.textContent = action === 'buy' ? 'Buying…' : 'Checking…';
+    api('/api/portal-custom-label', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ action: action, expectedTotalPence: cl.price }, f)) }).then(function (d) {
+      if (d.bought) {
+        return lblBox('<h3>Bought</h3><div class="chk">' + esc(d.shown.join('\n')) + '</div><div class="muted">' + esc(d.service) + ' · ' + gbp(d.pricePence) + (d.tracking ? ' · Tracking ' + esc(d.tracking) : '') + '</div>' +
+          '<div class="btns"><a class="btn btn--solid btn--link" target="_blank" rel="noopener" href="/api/portal-label?ids=' + esc(d.id) + '">Print label</a> <button class="btn btn--ghost" id="lblClose">Close</button></div>');
+      }
+      cl.price = d.pricePence;
+      var low = d.balancePence < d.pricePence;
+      lblBox('<h3>Check this address</h3><div class="muted">This is exactly what will print on the label.</div><div class="chk">' + esc(d.shown.join('\n')) + '</div>' +
+        '<div class="muted">Postcode found: ' + esc(d.postcodeArea || 'yes') + '</div>' +
+        '<div class="lbl__tot"><span>' + esc(d.service) + ' · ' + d.boxes + (d.boxes === 1 ? ' box' : ' boxes') + '</span><strong>' + gbp(d.pricePence) + '</strong></div>' +
+        '<div class="lbl__tot"><span class="muted">PrePay balance</span><span>' + gbp(d.balancePence) + '</span></div>' +
+        (low ? '<div class="lbl__err">Not enough PrePay for this one. Top up on Parcel2Go first.</div>' : '') +
+        '<div class="btns"><button class="btn btn--solid" id="clBuy"' + (low ? ' disabled' : '') + '>Buy label for ' + gbp(d.pricePence) + '</button> <button class="btn btn--ghost" id="clEdit">Edit address</button> <button class="btn btn--ghost" id="lblClose">Cancel</button></div>');
+    }).catch(function (e) {
+      lblBox('<h3>' + (action === 'buy' ? 'Nothing bought' : 'Check failed') + '</h3><div class="lbl__err">' + esc(e.message) + '</div><div class="btns"><button class="btn btn--ghost" id="clEdit">Edit address</button> <button class="btn btn--ghost" id="lblClose">Close</button></div>');
+    });
+  }
+
   // ---------- wiring ----------
   function render() {
     var n = toSend().length, c = $('#navCount'); c.textContent = n; c.hidden = !n;
@@ -302,6 +337,10 @@
     if ((el = t.closest('#tabs button'))) { state.filter = el.dataset.f; $$('#tabs button').forEach(function (b) { b.classList.toggle('is-on', b === el); }); return render(); }
     if (t.closest('#refresh')) return load();
     if (t.closest('#buyLabels')) return openLabels();
+    if (t.closest('#customLabel')) return customForm();
+    if (t.closest('#clCheck')) return customCall('check');
+    if (t.closest('#clBuy')) return customCall('buy');
+    if (t.closest('#clEdit')) return customForm(cl.f);
     if (t.closest('#printLabels')) {
       var ids = toSend().filter(function (o) { return o.p2g_order_id; }).map(function (o) { return o.id; });
       if (!ids.length) return toast('No bought labels waiting to be sent');

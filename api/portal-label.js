@@ -14,6 +14,8 @@ module.exports = async (req, res) => {
         const rows = await sb(`${ORDERS_TABLE}?id=in.(${ids.join(',')})&select=id,p2g_order_id,p2g_hash`);
         const byId = {};
         (rows || []).forEach((r) => { byId[r.id] = r; });
+        const crows = await sb(`stag_steel_custom_labels?id=in.(${ids.join(',')})&select=id,p2g_order_id,p2g_hash`);
+        (crows || []).forEach((r) => { byId[r.id] = r; });
         const out = await PDFDocument.create();
         let n = 0;
         for (const id of ids) {
