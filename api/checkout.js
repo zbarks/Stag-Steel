@@ -159,7 +159,7 @@ module.exports = async (req, res) => {
                         display_name: freeShipping ? 'Free delivery (in person code)' : `UK delivery (${boxes} ${boxes === 1 ? 'box' : 'boxes'})`,
                         delivery_estimate: {
                             minimum: { unit: 'business_day', value: 5 },
-                            maximum: { unit: 'business_day', value: 7 },
+                            maximum: { unit: 'business_day', value: 10 },
                         },
                     },
                 },
