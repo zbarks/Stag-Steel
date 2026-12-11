@@ -44,6 +44,9 @@ const SHIPPING_CAP_PENCE = 2000; // £20.00 (not advertised)
 
 // Codes that remove shipping entirely (checked server-side, case-insensitive).
 const FREE_SHIPPING_CODES = ['INPERSON'];
+// Percentage codes entered in the website cart. Each maps to a Stripe promo code.
+// When a cart code is used, Stripe's own promo box is hidden; with no cart code, it shows.
+const PERCENT_CODES = ['FESTIVESTAG'];
 
 // ============================================================
 // Handler
@@ -125,6 +128,15 @@ module.exports = async (req, res) => {
 
         const code = String(body.code || '').trim().toUpperCase();
         const freeShipping = FREE_SHIPPING_CODES.includes(code);
+        let promoId = null;
+        if (PERCENT_CODES.includes(code)) {
+            const found = await stripe.promotionCodes.list({ code, active: true, limit: 1 });
+            if (!found.data.length) {
+                return res.status(400).json({ error: 'That code has expired. Please remove it and try again.' });
+            }
+            promoId = found.data[0].id;
+        }
+        const cartCode = freeShipping || !!promoId;
         const shippingPence = freeShipping
             ? 0
             : Math.min(SHIPPING_CAP_PENCE, SHIPPING_PER_BOX_PENCE * boxes);
@@ -167,13 +179,16 @@ module.exports = async (req, res) => {
                 boxes: String(boxes),
                 ...(note ? { note } : {}),
                 ...(freeShipping ? { shipping_code: code } : {}),
+                ...(promoId ? { discount_code: code } : {}),
             },
 
             // Collect customer email
             phone_number_collection: { enabled: true },
 
-            // Allow promotion codes (you can create these in Stripe dashboard)
-            allow_promotion_codes: true,
+            // Cart code used: apply it and hide Stripe's promo box. No cart code: show the box.
+            ...(promoId
+                ? { discounts: [{ promotion_code: promoId }] }
+                : { allow_promotion_codes: !cartCode }),
         });
 
         return res.status(200).json({ url: session.url });

@@ -14,7 +14,11 @@
     var CODE_KEY = 'ss_code_v1';
     var code = '';
     try { code = localStorage.getItem(CODE_KEY) || ''; } catch (e) {}
+    var PERCENT_CODES = { 'FESTIVESTAG': 15 }; // display only: api/checkout.js applies the real Stripe promo code
     function freeShip() { return FREE_SHIPPING_CODES.indexOf(code) !== -1; }
+    function pctOff() { return PERCENT_CODES[code] || 0; }
+    function validCode(c) { return FREE_SHIPPING_CODES.indexOf(c) !== -1 || !!PERCENT_CODES[c]; }
+    function discountOn(sub) { return Math.round(sub * pctOff()) / 100; }
     // Box capacity: 6 openers/chews per box, 3 bundles per box, 6 items max (opener=2, chew=2, bundle=4, box=12).
     var SLOTS = { 'stag-opener': 2, 'dog-chew': 2, 'the-bundle': 4 }, BOX_SLOTS = 12;
     function unitsOf() { return cart.reduce(function (s, l) { return s + l.qty; }, 0); }
@@ -136,15 +140,16 @@
         body.innerHTML = html;
 
         var sub = cart.reduce(function (s, l) { return s + CATALOGUE[l.id].price * l.qty; }, 0);
-        var boxes = boxesNow(), SHIPPING = shippingFor(boxes);
+        var boxes = boxesNow(), SHIPPING = shippingFor(boxes), DISC = discountOn(sub), applied = validCode(code);
         foot.innerHTML =
             '<div class="tot"><span>Subtotal</span><span>' + money(sub) + '</span></div>' +
+            (DISC ? '<div class="tot"><span>Discount (' + code + ', ' + pctOff() + '% off)</span><span>-' + money(DISC) + '</span></div>' : '') +
             '<div class="tot"><span>' + (freeShip() ? 'Delivery (code ' + code + ')' : 'UK delivery, tracked (' + boxes + (boxes === 1 ? ' box' : ' boxes') + ')') + '</span><span>' + (freeShip() ? 'Free' : money(SHIPPING)) + '</span></div>' +
             '<form class="code" data-code>' +
-                '<input type="text" name="code" placeholder="Discount code" autocomplete="off" aria-label="Discount code" value="' + (freeShip() ? '' : code) + '">' +
+                '<input type="text" name="code" placeholder="Discount code" autocomplete="off" aria-label="Discount code" value="' + (applied ? '' : code) + '">' +
                 '<button type="submit" class="btn">Apply</button></form>' +
-                (freeShip() ? '<p class="code-ok">Code ' + code + ' applied. <button type="button" class="rm" data-code-clear>Remove</button></p>' : '') +
-            '<div class="tot grand"><span>Total</span><span>' + money(sub + SHIPPING) + '</span></div>' +
+                (applied ? '<p class="code-ok">Code ' + code + ' applied. <button type="button" class="rm" data-code-clear>Remove</button></p>' : '') +
+            '<div class="tot grand"><span>Total</span><span>' + money(sub - DISC + SHIPPING) + '</span></div>' +
             packHtml(n, minBoxes()) +
             '<button class="btn btn-block" type="button" data-checkout>Checkout securely <span class="arr">&rarr;</span></button>' +
             '<p class="err" role="alert"></p>';
@@ -206,7 +211,7 @@
             var po = foot.querySelector('.pack'); if (po && po.scrollIntoView) po.scrollIntoView({ block: 'center', behavior: 'smooth' });
             return;
         }
-        var orderTotal = cartSub() + shippingFor(boxesNow());
+        var orderTotal = cartSub() - discountOn(cartSub()) + shippingFor(boxesNow());
         var order = { value: orderTotal, num_items: units, contents: pixContents(), ts: Date.now() };
         track('InitiateCheckout', { content_type: 'product', contents: order.contents, num_items: units, value: orderTotal, currency: 'GBP' });
         try { localStorage.setItem('ss_pix_order', JSON.stringify(order)); } catch (e) {}
@@ -335,6 +340,7 @@
             e.preventDefault();
             var v = e.target.code.value.trim().toUpperCase();
             if (FREE_SHIPPING_CODES.indexOf(v) !== -1) { setCode(v); toast('Code applied. Delivery is free.'); }
+            else if (PERCENT_CODES[v]) { setCode(v); toast('Code applied. ' + PERCENT_CODES[v] + '% off.'); }
             else toast('That code is not valid.');
         });
         render(); initHeader(); initReveal(); initHero(); initGallery(); initBuy(); initTracking();
