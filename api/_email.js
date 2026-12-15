@@ -13,8 +13,6 @@
 //    OWNER_NOTIFY_EMAIL where the new-order alert goes
 //                      (comma separated; default zach@barkerdigital.co.uk and haroldstevens911@icloud.com)
 //    EMAILS_ENABLED    must be "true" or nothing is sent
-//    CUSTOMER_EMAILS_ENABLED  "true" to also email the customer a
-//                      confirmation (off by default; the owner alert is always on)
 //  Designed by Barker Digital
 // =============================================================
 
@@ -104,7 +102,7 @@ function renderCustomerConfirmation(order) {
 <tr><td style="padding:22px 30px 6px;"><div style="font-size:11px;letter-spacing:.12em;color:${BRAND.muted};text-transform:uppercase;padding-bottom:12px;">What happens next</div>
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
 ${step(1, 'We pack it', 'Your order is checked and packed by hand.')}
-${step(2, 'It is on its way', 'We will email you as soon as it is posted, with tracking where we have it.')}
+${step(2, 'It is on its way', 'We will email you as soon as it is posted, with tracking where we have it. Delivery is usually 5 to 10 business days.')}
 ${step(3, 'Enjoy it', 'Something not right? Just reply to this email and we will sort it.')}
 </table></td></tr>
 <tr><td style="padding:6px 30px 30px;"><a href="mailto:help@stagandsteel.co.uk" style="display:inline-block;border:1.5px solid ${BRAND.ink};color:${BRAND.ink};text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap;padding:12px 20px;border-radius:2px;">Questions? Reply to this email</a></td></tr>`;

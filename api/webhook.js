@@ -173,10 +173,8 @@ module.exports = async (req, res) => {
                 .is('confirmation_email_sent_at', null)
                 .select('id');
             if (claimed && claimed.length) {
-                // The customer confirmation stays OFF unless CUSTOMER_EMAILS_ENABLED=true.
-                const customerOn = process.env.CUSTOMER_EMAILS_ENABLED === 'true';
                 const results = await Promise.allSettled([
-                    customerOn ? sendCustomerConfirmation(order) : Promise.resolve({ skipped: 'customer-emails-off' }),
+                    sendCustomerConfirmation(order),
                     sendOwnerAlert(order),
                 ]);
                 results.forEach((r, i) => {
