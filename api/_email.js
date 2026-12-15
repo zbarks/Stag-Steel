@@ -88,8 +88,15 @@ ${itemRows(order.items)}
 <tr><td style="padding:6px 0 0;font-family:${SERIF};font-size:22px;font-weight:500;">Total</td><td style="padding:6px 0 0;font-family:${SERIF};font-size:22px;font-weight:500;text-align:right;">${gbp(order.amount_total)}</td></tr></table>`;
 }
 
+// "Mrs Karen Thompson" should greet Karen, not "Mrs".
+function firstName(name) {
+    const parts = String(name || '').trim().split(/\s+/);
+    if (parts.length > 1 && /^(mr|mrs|ms|miss|mx|dr|prof|rev|sir)\.?$/i.test(parts[0])) parts.shift();
+    return /^(mr|mrs|ms|miss|mx|dr|prof|rev|sir)\.?$/i.test(parts[0]) ? '' : parts[0];
+}
+
 function renderCustomerConfirmation(order) {
-    const first = (order.customer_name || '').trim().split(/\s+/)[0];
+    const first = firstName(order.customer_name);
     const step = (n, t, d) => `<tr><td valign="top" style="padding:0 14px 14px 0;width:30px;"><div style="width:26px;height:26px;border-radius:13px;background:${BRAND.kraft};color:${BRAND.ink};font-size:13px;font-weight:700;text-align:center;line-height:26px;">${n}</div></td>
 <td style="padding:0 0 14px;font-size:14px;line-height:1.5;"><b>${t}</b><br><span style="color:${BRAND.muted};">${d}</span></td></tr>`;
     const inner = `
@@ -123,7 +130,7 @@ function trackLink(service, tracking) {
 }
 
 function renderShipped(order, { serviceName, service, tracking }) {
-    const first = (order.customer_name || '').trim().split(/\s+/)[0];
+    const first = firstName(order.customer_name);
     const link = trackLink(service, tracking);
     const trackBlock = tracking ? `
 <tr><td style="padding:18px 30px 4px;"><div style="font-size:11px;letter-spacing:.12em;color:${BRAND.muted};text-transform:uppercase;">Tracking</div>
