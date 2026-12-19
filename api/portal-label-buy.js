@@ -17,6 +17,7 @@ module.exports = async (req, res) => {
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch (_) { body = {}; } }
     const ids = Array.isArray(body && body.ids) ? body.ids.filter((i) => UUID_RE.test(String(i))) : [];
     const expected = Number(body && body.expectedTotalPence);
+    const svc = P.svcOf(body && body.service);
     if (!ids.length || ids.length > MAX_PER_CALL) return res.status(400).json({ error: 'Choose between 1 and ' + MAX_PER_CALL + ' orders.' });
     if (!Number.isFinite(expected) || expected <= 0) return res.status(400).json({ error: 'Missing confirmed total.' });
     if (!P.configured() || !P.SENDER.Phone) return res.status(503).json({ error: 'Parcel2Go is not set up on this site yet.' });
@@ -33,7 +34,7 @@ module.exports = async (req, res) => {
             const o = byId[id];
             if (!o) return res.status(400).json({ error: 'An order was not found. Nothing was bought.' });
             if (o.p2g_order_id) return res.status(400).json({ error: 'A label was already bought for ' + (o.customer_name || id) + '. Nothing was bought.' });
-            const q = await P.quoteFor(o);
+            const q = await P.quoteFor(o, svc);
             const order = await P.buildOrder(o, q);
             const check = await P.p2g('/orders/verify', { method: 'POST', body: order });
             if ((check && check.Errors || []).length) return res.status(400).json({ error: 'Parcel2Go would reject ' + (o.customer_name || id) + '. Nothing was bought.' });

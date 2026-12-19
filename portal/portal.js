@@ -231,13 +231,14 @@
   }
 
   // ---------- buy labels ----------
-  var lbl = { quote: null };
+  var lbl = { quote: null, service: '48' };
   function lblBox(h) { $('#lblBox').innerHTML = h; $('#lblModal').hidden = false; }
-  function openLabels() {
+  function openLabels(svc) {
+    if (svc) lbl.service = svc;
     var cand = toSend().filter(function (o) { return !o.p2g_order_id; });
     if (!cand.length) return toast('No orders waiting for a label');
     lblBox('<h3>Buy labels</h3><div class="muted">Getting prices. Nothing is bought yet.</div>');
-    api('/api/portal-label-quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: cand.slice(0, 30).map(function (o) { return o.id; }) }) }).then(function (d) {
+    api('/api/portal-label-quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ service: lbl.service, ids: cand.slice(0, 30).map(function (o) { return o.id; }) }) }).then(function (d) {
       lbl.quote = d;
       var rows = d.items.map(function (i) {
         var ok = !i.error;
@@ -246,7 +247,7 @@
           (i.contents ? '<div class="lbl__items">' + esc(i.contents) + '</div>' : '') + (ok ? '<div class="muted">' + esc(i.service) + ' · ' + i.boxes + (i.boxes === 1 ? ' box' : ' boxes') + ' · ' + esc(i.size) + ' · ~' + i.weightKg + 'kg</div>' : '<div class="lbl__err">' + esc(i.error) + '</div>') + '</div>' +
           '<div class="lbl__price">' + (ok ? gbp(i.pricePence) : '') + '</div></label>';
       }).join('');
-      lblBox('<h3>Buy labels</h3><div class="muted">Tick the orders to buy. Paid from your Parcel2Go PrePay balance. Posting from ' + esc(d.sender.address) + '. Drop off at a Post Office.</div>' + rows +
+      lblBox('<h3>Buy labels</h3><label class="f" for="lblSvc">Service</label><select class="in" id="lblSvc"><option value="48"' + (lbl.service === '48' ? ' selected' : '') + '>Royal Mail Tracked 48</option><option value="24"' + (lbl.service === '24' ? ' selected' : '') + '>Royal Mail Tracked 24</option></select><div class="muted">Tick the orders to buy. Paid from your Parcel2Go PrePay balance. Posting from ' + esc(d.sender.address) + '. Drop off at a Post Office.</div>' + rows +
         '<div class="lbl__tot"><span>Total</span><strong id="lblTotal">£0.00</strong></div>' +
         '<div class="lbl__tot"><span class="muted">PrePay balance</span><span>' + gbp(d.balancePence) + '</span></div>' +
         '<div class="btns"><button class="btn btn--solid" id="lblBuy" disabled>Buy</button> <button class="btn btn--ghost" id="lblClose">Cancel</button></div>');
@@ -265,7 +266,7 @@
     var sel = lblSel(), ids = sel.map(function (c) { return c.dataset.id; }), tot = sel.reduce(function (s, c) { return s + Number(c.dataset.p); }, 0);
     if (!ids.length) return;
     $('#lblBuy').disabled = true; $('#lblBuy').textContent = 'Buying…';
-    api('/api/portal-label-buy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: ids, expectedTotalPence: tot }) }).then(function (d) {
+    api('/api/portal-label-buy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: ids, service: lbl.service, expectedTotalPence: tot }) }).then(function (d) {
       var done = d.results.filter(function (r) { return r.ok; }), bad = d.results.filter(function (r) { return !r.ok; });
       lblBox('<h3>' + (bad.length ? 'Stopped' : 'Bought') + '</h3>' +
         done.map(function (r) { return '<div class="lbl"><div class="lbl__main">' + esc(r.name) + (r.tracking ? '<div class="muted">Tracking ' + esc(r.tracking) + '</div>' : '') + '</div><div class="lbl__price">' + gbp(r.pricePence) + '</div></div>'; }).join('') +
@@ -357,6 +358,7 @@
     if (t.closest('#unship')) return act({ id: o.id, action: 'unship' }, t.closest('#unship'), 'Marked as not sent');
     if (t.closest('#excl')) return act({ id: o.id, action: 'exclude', value: !o.exclude_from_revenue }, t.closest('#excl'), o.exclude_from_revenue ? 'Counted in revenue' : 'Left out of revenue');
   });
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'lblSvc') openLabels(e.target.value === '24' ? '24' : '48'); });
   $('#search').addEventListener('input', function (e) { state.q = e.target.value.trim(); renderOrders(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
 

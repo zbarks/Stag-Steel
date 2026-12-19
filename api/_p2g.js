@@ -29,6 +29,9 @@ const SIZES = {
 };
 
 function sizeFor(boxes) { return boxes > 1 ? 'medium' : 'small'; }
+// Royal Mail service speed: '48' (Tracked 48, the default) or '24' (Tracked 24).
+function svcOf(v) { return String(v) === '24' ? '24' : '48'; }
+function matchFor(size, svc) { return new RegExp('^Royal Mail ' + svcOf(svc) + ' Tracked ' + (size === 'medium' ? 'Medium' : 'Small') + '$', 'i'); }
 // One box is about 25 x 13 x 8 cm (9.8 x 5 x 3 in). Two boxes sit side by side,
 // extra pairs stack on top.
 function parcelFor(boxes) {
@@ -127,8 +130,8 @@ function deliveryAddress(o) {
     };
 }
 
-// Price one order and pick the Royal Mail 48 Tracked drop-off service.
-async function quoteFor(o) {
+// Price one order and pick the Royal Mail Tracked 48 (or 24) drop-off service.
+async function quoteFor(o, svc) {
     const boxes = boxesOf(o);
     const size = sizeFor(boxes);
     const parcel = parcelFor(boxes);
@@ -142,9 +145,9 @@ async function quoteFor(o) {
             Parcels: [Object.assign({ Value: value }, parcel)],
         },
     });
-    const hit = ((q && q.Quotes) || []).filter((x) => x.Service && x.Service.CollectionType === 'Shop' && SIZES[size].match.test(String(x.Service.Name || '').trim()))
+    const hit = ((q && q.Quotes) || []).filter((x) => x.Service && x.Service.CollectionType === 'Shop' && matchFor(size, svc).test(String(x.Service.Name || '').trim()))
         .sort((a, b) => a.TotalPrice - b.TotalPrice)[0];
-    if (!hit) throw new Error('No Royal Mail 48 Tracked ' + SIZES[size].label + ' available for this address.');
+    if (!hit) throw new Error('No Royal Mail ' + svcOf(svc) + ' Tracked ' + SIZES[size].label + ' available for this address.');
     return {
         boxes, size, parcel, to, value,
         slug: hit.Service.Slug,
@@ -200,4 +203,4 @@ async function labelPdfs(orderId, hash) {
     return list;
 }
 
-module.exports = { buildOrder, SENDER, SIZES, configured, p2g, balance, boxesOf, quoteFor, deliveryAddress, findTracking, labelPdfs, sizeFor, parcelFor };
+module.exports = { buildOrder, SENDER, SIZES, configured, p2g, balance, boxesOf, quoteFor, deliveryAddress, findTracking, labelPdfs, sizeFor, parcelFor, svcOf };
