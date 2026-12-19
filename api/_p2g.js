@@ -195,6 +195,27 @@ function findTracking(obj, out) {
     return out;
 }
 
+// Which Royal Mail speed a bought label is, from its saved service name.
+// 'Royal Mail 24 Tracked Medium' -> 'rm-tracked-24'. Null if unknown.
+function serviceKeyFromLabel(name) {
+    const m = String(name || '').match(/Royal Mail\s+(24|48)\s+Tracked/i);
+    return m ? 'rm-tracked-' + m[1] : null;
+}
+
+// Ask Parcel2Go for the tracking number of a bought label. Null if not ready.
+async function fetchTracking(row) {
+    if (!row || !row.p2g_order_id) return null;
+    const id = encodeURIComponent(row.p2g_order_id), h = encodeURIComponent(row.p2g_hash || '');
+    try {
+        const t = findTracking(await p2g('/orders/' + id + '/parcelnumbers?hash=' + h, { method: 'POST' }))[0];
+        if (t) return t;
+    } catch (_) { /* try the labels route next */ }
+    try {
+        const d = await p2g('/labels/' + id + '?referenceType=OrderId&detailLevel=Labels&labelMedia=Label4X6&labelFormat=PDF&hash=' + h);
+        return findTracking(d)[0] || (JSON.stringify(d || {}).match(/"CourierTrackingNumbers":\["([^"]+)"/) || [])[1] || null;
+    } catch (_) { return null; }
+}
+
 async function labelPdfs(orderId, hash) {
     const q = '?referenceType=OrderId&detailLevel=Labels&labelMedia=Label4X6&labelFormat=PDF&hash=' + encodeURIComponent(hash || '');
     const d = await p2g('/labels/' + encodeURIComponent(orderId) + q);
@@ -203,4 +224,4 @@ async function labelPdfs(orderId, hash) {
     return list;
 }
 
-module.exports = { buildOrder, SENDER, SIZES, configured, p2g, balance, boxesOf, quoteFor, deliveryAddress, findTracking, labelPdfs, sizeFor, parcelFor, svcOf };
+module.exports = { buildOrder, SENDER, SIZES, configured, p2g, balance, boxesOf, quoteFor, deliveryAddress, findTracking, labelPdfs, sizeFor, parcelFor, svcOf, serviceKeyFromLabel, fetchTracking };

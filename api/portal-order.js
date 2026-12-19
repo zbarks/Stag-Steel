@@ -9,6 +9,7 @@
 // =============================================================
 const { sb, UUID_RE, SERVICES, ORDERS_TABLE } = require('./_portal');
 const { sendShippedEmail } = require('./_email');
+const P = require('./_p2g');
 
 module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -25,8 +26,19 @@ module.exports = async (req, res) => {
 
     let patch;
     if (body.action === 'ship') {
-        const service = SERVICES[body.service] ? body.service : 'other';
-        const tracking = String(body.tracking || '').trim().slice(0, 60);
+        let service = SERVICES[body.service] ? body.service : 'other';
+        let tracking = String(body.tracking || '').trim().slice(0, 60);
+        // If a Royal Mail label was bought through the portal, the label decides the
+        // speed (Tracked 24 or 48) and the tracking number is filled in automatically.
+        try {
+            const cur = await sb(`${ORDERS_TABLE}?id=eq.${encodeURIComponent(id)}&select=p2g_order_id,p2g_hash,label_service,tracking_number`);
+            const row = cur && cur[0];
+            if (row && row.p2g_order_id) {
+                const fromLabel = P.serviceKeyFromLabel(row.label_service);
+                if (fromLabel && /^rm-tracked-(24|48)$/.test(service)) service = fromLabel;
+                if (!tracking) tracking = String(row.tracking_number || (P.configured() ? await P.fetchTracking(row) : '') || '').slice(0, 60);
+            }
+        } catch (e) { console.error('[portal-order] label lookup', e && e.message); }
         patch = {
             status: 'shipped',
             shipped_at: new Date().toISOString(),

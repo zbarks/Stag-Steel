@@ -181,7 +181,8 @@
     state.open = id;
     var sent = o.status === 'shipped';
     var items = o.items.map(function (i) { return '<div class="line"><span>' + esc(i.quantity) + ' × ' + esc(i.name) + '</span><span>' + gbp(i.amount_total) + '</span></div>'; }).join('');
-    var preSvc = o.p2g_order_id ? 'rm-tracked-48' : '';
+    var lblSpeed = (String(o.label_service || '').match(/\b(24|48)\b/) || [])[1];
+    var preSvc = o.p2g_order_id ? 'rm-tracked-' + (lblSpeed || '48') : '';
     var opts = Object.keys(SERVICES).map(function (k) { return '<option value="' + k + '"' + (k === preSvc ? ' selected' : '') + '>' + esc(SERVICES[k]) + '</option>'; }).join('');
     $('#drawerPanel').innerHTML =
       '<div class="dh"><div><h3>' + esc(o.customer_name || 'Order') + '</h3><div class="muted">' + esc(timeStr(o.created_at)) + '</div></div><button class="x" data-close aria-label="Close">✕</button></div>' +
@@ -283,11 +284,37 @@
     f = f || {};
     function inp(id, label, v, cls) { return '<div class="' + (cls || '') + '"><label for="' + id + '">' + label + '</label><input class="in" id="' + id + '" value="' + esc(v || '') + '" autocomplete="off"></div>'; }
     lblBox('<h3>Custom label</h3><div class="muted">For anything that is not a shop order. The address is checked before you can buy. Royal Mail Tracked 48, posted from your Drummond Place address.</div>' +
-      '<div class="cf">' + inp('cl_name', 'Name', f.name, 'full') + inp('cl_l1', 'Address line 1', f.line1, 'full') + inp('cl_l2', 'Address line 2 (optional)', f.line2, 'full') +
+      '<div class="cf">' + inp('cl_name', 'Name', f.name, 'full') + '<div class="full as"><label for="cl_search">Address search</label><input class="in" id="cl_search" placeholder="Start typing the address" autocomplete="off"><div class="as__list" id="cl_sug"></div></div>' + inp('cl_l1', 'Address line 1', f.line1, 'full') + inp('cl_l2', 'Address line 2 (optional)', f.line2, 'full') +
       inp('cl_city', 'Town / city', f.city) + inp('cl_pc', 'Postcode', f.postcode) +
       '<div><label for="cl_boxes">Boxes</label><select class="in" id="cl_boxes">' + [1, 2, 3, 4].map(function (n) { return '<option' + (String(f.boxes) === String(n) ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div></div>' +
       '<div class="btns"><button class="btn btn--solid" id="clCheck">Check address and price</button> <button class="btn btn--ghost" id="lblClose">Cancel</button></div>');
   }
+  var asTimer = null, asSeq = 0, asItems = [];
+  function asFill(a) {
+    $('#cl_l1').value = a.line1 || ''; $('#cl_l2').value = a.line2 || ''; $('#cl_city').value = a.city || ''; $('#cl_pc').value = a.postcode || '';
+    $('#cl_sug').innerHTML = ''; asItems = [];
+  }
+  document.addEventListener('input', function (e) {
+    if (!e.target || e.target.id !== 'cl_search') return;
+    var q = e.target.value.trim(), seq = ++asSeq;
+    clearTimeout(asTimer);
+    if (q.length < 3) { $('#cl_sug').innerHTML = ''; return; }
+    asTimer = setTimeout(function () {
+      api('/api/portal-address-search?q=' + encodeURIComponent(q)).then(function (d) {
+        if (seq !== asSeq || !$('#cl_sug')) return;
+        asItems = d.suggestions || [];
+        $('#cl_sug').innerHTML = asItems.length ? asItems.map(function (s, i) { return '<button type="button" class="as__item" data-as="' + i + '">' + esc(s.label) + '</button>'; }).join('') : '<div class="muted" style="padding:8px">No matches. Type it in below.</div>';
+      }).catch(function () { if ($('#cl_sug')) $('#cl_sug').innerHTML = '<div class="muted" style="padding:8px">Search unavailable. Type it in below.</div>'; });
+    }, 300);
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-as]');
+    if (!b) return;
+    var s = asItems[parseInt(b.getAttribute('data-as'), 10)];
+    if (!s) return;
+    if (s.address) return asFill(s.address);
+    api('/api/portal-address-search?id=' + encodeURIComponent(s.id)).then(function (d) { if (d.address) asFill(d.address); }).catch(function () { toast('Could not load that address'); });
+  });
   function customRead() { return { name: $('#cl_name').value, line1: $('#cl_l1').value, line2: $('#cl_l2').value, city: $('#cl_city').value, postcode: $('#cl_pc').value, boxes: $('#cl_boxes').value }; }
   function customCall(action) {
     var f = action === 'buy' ? cl.f : customRead();
